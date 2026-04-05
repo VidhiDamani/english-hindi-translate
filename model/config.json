@@ -1,0 +1,8 @@
+{
+  "max_eng_len": 15,
+  "max_hin_len": 16,
+  "actual_eng_vocab": 15000,
+  "actual_hin_vocab": 15000,
+  "latent_dim": 256,
+  "embed_dim": 128
+}

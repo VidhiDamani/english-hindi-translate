@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English ↔ Hindi Translator</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Google Sans', Arial, sans-serif; background: #f8f9fa; }
+
+  header {
+    background: #fff;
+    border-bottom: 1px solid #dadce0;
+    padding: 10px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  header svg { width: 32px; height: 32px; }
+  header span { font-size: 22px; color: #5f6368; font-weight: 400; }
+
+  .container { max-width: 900px; margin: 32px auto; padding: 0 16px; }
+
+  .lang-bar {
+    background: #fff;
+    border: 1px solid #dadce0;
+    border-radius: 8px 8px 0 0;
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    height: 48px;
+    gap: 4px;
+  }
+  .lang-btn {
+    padding: 8px 16px;
+    border: none;
+    background: none;
+    border-radius: 20px;
+    font-size: 14px;
+    cursor: pointer;
+    color: #3c4043;
+    font-weight: 500;
+  }
+  .lang-btn.active { background: #e8f0fe; color: #1a73e8; }
+  .swap-btn {
+    margin: 0 8px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #5f6368;
+    font-size: 20px;
+    padding: 4px 8px;
+    border-radius: 50%;
+    transition: background .2s;
+  }
+  .swap-btn:hover { background: #f1f3f4; }
+
+  .panels {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border: 1px solid #dadce0;
+    border-top: none;
+    border-radius: 0 0 8px 8px;
+    background: #fff;
+    min-height: 200px;
+  }
+  .panel { padding: 16px; position: relative; }
+  .panel:first-child { border-right: 1px solid #dadce0; }
+
+  textarea {
+    width: 100%;
+    height: 160px;
+    border: none;
+    outline: none;
+    resize: none;
+    font-size: 24px;
+    color: #3c4043;
+    line-height: 1.4;
+    font-family: inherit;
+  }
+  textarea::placeholder { color: #bdc1c6; }
+
+  .result-text {
+    font-size: 24px;
+    color: #1a73e8;
+    line-height: 1.4;
+    min-height: 160px;
+    word-break: break-word;
+  }
+
+  .panel-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 8px;
+    border-top: 1px solid #f1f3f4;
+    margin-top: 8px;
+  }
+  .char-count { font-size: 12px; color: #80868b; }
+
+  .translate-btn {
+    background: #1a73e8;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    padding: 10px 24px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background .2s;
+  }
+  .translate-btn:hover { background: #1557b0; }
+  .translate-btn:disabled { background: #dadce0; color: #80868b; cursor: not-allowed; }
+
+  .spinner { display: none; font-size: 13px; color: #5f6368; }
+  .spinner.show { display: inline; }
+
+  .clear-btn {
+    background: none; border: none; cursor: pointer;
+    color: #5f6368; font-size: 18px; padding: 4px;
+    border-radius: 50%;
+  }
+  .clear-btn:hover { background: #f1f3f4; }
+
+  .powered {
+    text-align: center;
+    margin-top: 16px;
+    font-size: 12px;
+    color: #80868b;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <svg viewBox="0 0 24 24" fill="none">
+    <path d="M12.87 15.07l-2.54-2.51.03-.03A17.52 17.52 0 0014.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z" fill="#4285F4"/>
+  </svg>
+  <span>Translate</span>
+</header>
+
+<div class="container">
+  <div class="lang-bar">
+    <button class="lang-btn active" id="src-lang">English</button>
+    <button class="swap-btn" onclick="swapLangs()" title="Swap languages">⇄</button>
+    <button class="lang-btn active" id="tgt-lang">Hindi</button>
+  </div>
+
+  <div class="panels">
+    <div class="panel">
+      <textarea id="src-text" placeholder="Enter text" maxlength="500"
+        oninput="updateCount()" onkeydown="handleKey(event)"></textarea>
+      <div class="panel-footer">
+        <span class="char-count"><span id="char-count">0</span> / 500</span>
+        <button class="clear-btn" onclick="clearText()" title="Clear">✕</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="result-text" id="result-text" style="color:#bdc1c6">Translation</div>
+      <div class="panel-footer">
+        <span class="spinner" id="spinner">Translating...</span>
+        <button class="translate-btn" id="translate-btn" onclick="doTranslate()">Translate</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="powered">Powered by LSTM Encoder-Decoder · English ↔ Hindi</p>
+</div>
+
+<script>
+const API = 'http://localhost:5000/translate';
+let srcLang = 'en', tgtLang = 'hi';
+
+function updateCount() {
+  const v = document.getElementById('src-text').value;
+  document.getElementById('char-count').textContent = v.length;
+}
+
+function clearText() {
+  document.getElementById('src-text').value = '';
+  document.getElementById('result-text').textContent = 'Translation';
+  document.getElementById('result-text').style.color = '#bdc1c6';
+  updateCount();
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); doTranslate(); }
+}
+
+function swapLangs() {
+  const srcBtn = document.getElementById('src-lang');
+  const tgtBtn = document.getElementById('tgt-lang');
+  const srcText = document.getElementById('src-text');
+  const resultText = document.getElementById('result-text');
+
+  [srcBtn.textContent, tgtBtn.textContent] = [tgtBtn.textContent, srcBtn.textContent];
+  const translated = resultText.style.color === 'rgb(26, 115, 232)'
+    ? resultText.textContent : '';
+  srcText.value = translated;
+  resultText.textContent = 'Translation';
+  resultText.style.color = '#bdc1c6';
+  updateCount();
+}
+
+async function doTranslate() {
+  const text = document.getElementById('src-text').value.trim();
+  if (!text) return;
+
+  const btn = document.getElementById('translate-btn');
+  const spinner = document.getElementById('spinner');
+  const result = document.getElementById('result-text');
+
+  btn.disabled = true;
+  spinner.classList.add('show');
+  result.textContent = '';
+  result.style.color = '#3c4043';
+
+  try {
+    const res = await fetch(API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text })
+    });
+    const data = await res.json();
+    result.textContent = data.translation || 'Could not translate.';
+    result.style.color = '#1a73e8';
+  } catch (e) {
+    result.textContent = 'Error connecting to server.';
+    result.style.color = '#d93025';
+  } finally {
+    btn.disabled = false;
+    spinner.classList.remove('show');
+  }
+}
+</script>
+</body>
+</html>
