@@ -169,7 +169,9 @@
 </div>
 
 <script>
-const API = 'http://localhost:5000/translate';
+const API = window.location.hostname === 'localhost' 
+  ? 'http://localhost:5000/translate'
+  : '/translate';
 let srcLang = 'en', tgtLang = 'hi';
 
 function updateCount() {
