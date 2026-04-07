@@ -50,7 +50,7 @@ Open http://localhost:5000
 | Metric    |  Score  |
 |-----------|---------|
 | BLEU-1    | 0.0388  |
-| BLEU-2    | 0.0.167 |
+| BLEU-2    | 0.0167  |
 | BLEU-4    | 0.0072  |
 | Val Loss  |   4.87  |
 | Val Acc   |  28.8%  |
